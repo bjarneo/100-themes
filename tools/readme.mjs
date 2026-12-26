@@ -146,7 +146,6 @@ const readme = `# 500 Omarchy themes
 This repo has 100 neon palettes for [Omarchy](https://omarchy.org), and each palette comes in 5 variants. That makes 500 Omarchy themes. Each variant has a 16-color ANSI palette, a background with the Omarchy wordmark, and a background drawn for its colors.
 
 - Gallery: [${SITE.replace('https://', '')}](${SITE})
-- Promo video: [\`assets/promo.mp4\`](assets/promo.mp4), every theme once, 20 from each variant
 - Backgrounds: 1000 at 6K, 6144×3456
 
 ## Variants

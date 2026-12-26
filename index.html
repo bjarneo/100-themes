@@ -105,10 +105,6 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--cyan), var(
 section { padding: 40px 0; }
 h2 { margin: 0 0 6px; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.01em; }
 .sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; max-width: 70ch; }
-.video {
-  width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: var(--radius);
-  border: 1px solid var(--line); background: #000;
-}
 .install-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 :not(pre) > code { white-space: nowrap; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: .92em; }
 .install-grid h3 { margin: 0 0 10px; font-size: 14px; color: var(--text); }
@@ -229,7 +225,6 @@ footer p { margin: 0 0 6px; max-width: 80ch; }
     <a class="brand" href="#top" aria-label="500 Omarchy themes, home"><i class="wordmark" aria-hidden="true"></i><span>/ 500 themes</span></a>
     <nav aria-label="Sections">
       <a href="#themes">Themes</a>
-      <a href="#video">Video</a>
       <a href="#install">Install</a>
       <a href="https://github.com/bjarneo/100-themes">GitHub</a>
     </nav>
@@ -250,12 +245,6 @@ footer p { margin: 0 0 6px; max-width: 80ch; }
       </div>
       <figure class="mosaic"><img src="assets/mosaic.jpg" alt="All 500 themes applied to the same workspace. Each row shows 5 themes in their 5 variants." width="1900" height="960"></figure>
     </div>
-
-    <section id="video" aria-labelledby="video-title">
-      <h2 id="video-title">100 of the 500</h2>
-      <p class="sub">Every theme once, 20 from each variant, one per beat. The music is “Sashimi Lo-Fi”.</p>
-      <video class="video" controls playsinline preload="metadata" poster="assets/mosaic.jpg" src="assets/promo.mp4"></video>
-    </section>
 
     <section id="themes" aria-labelledby="themes-title">
       <h2 id="themes-title">Themes</h2>
