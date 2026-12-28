@@ -165,12 +165,12 @@ dialog::backdrop { background: rgba(3, 3, 8, .82); backdrop-filter: blur(4px); }
 .label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--d-dim); margin-bottom: 8px; }
 dialog .code { background: var(--d-darker); border-color: var(--d-line); color: var(--d-fg); font-size: 12px; }
 dialog .copy { background: var(--d-bg); border-color: var(--d-line); color: var(--d-fg); }
+dialog .toast { background: var(--d-fg); color: var(--d-bg); }
 .aether { display: flex; flex-wrap: wrap; gap: 8px; }
 .a-btn {
   cursor: pointer; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
   border: 1px solid var(--d-line); color: var(--d-fg); background: none;
 }
-.a-btn:hover { border-color: var(--d-accent); color: var(--d-fg); }
 .a-btn.primary { background: var(--d-accent); border-color: var(--d-accent); color: var(--d-darker); }
 .a-btn.primary:hover { color: var(--d-darker); filter: brightness(1.1); }
 .hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--d-dim); }
@@ -282,7 +282,7 @@ omarchy theme set synthwave-oled">Copy</button><span class="p">$ </span>git clon
         </div>
         <div>
           <h3>Apply with Aether</h3>
-          <p class="sub" style="margin:0">Select a theme and a variant, then select <b>Apply with Aether</b>. <a href="https://github.com/omacom/aether">Aether</a> downloads <code>colors.toml</code> and a 3840×2160 copy of the background, then applies them at once. <b>Install as Omarchy theme</b> adds the variant to the Omarchy theme picker.</p>
+          <p class="sub" style="margin:0">Select a theme and a variant, then select <b>Copy Aether command</b> and run the command in a terminal. <a href="https://github.com/omacom/aether">Aether</a> downloads <code>colors.toml</code> and a 3840×2160 copy of the background, then applies them at once.</p>
         </div>
       </div>
       <p class="sub" style="margin-top:18px">Variants: <code>dark</code>, <code>day</code>, <code>high-contrast</code>, <code>day-high-contrast</code> and <code>oled</code>. Other options: <code>--all</code>, <code>--list</code>, <code>--update</code>, <code>--remove</code>, <code>--link</code> and <code>--force</code>. Run <code>install.sh --help</code> for details.</p>
@@ -319,9 +319,7 @@ omarchy theme set synthwave-oled">Copy</button><span class="p">$ </span>git clon
       <div>
         <div class="label">Aether</div>
         <div class="aether">
-          <a class="a-btn primary" id="a-apply">Apply with Aether</a>
-          <a class="a-btn" id="a-install">Install as Omarchy theme</a>
-          <a class="a-btn" id="a-edit">Open in editor</a>
+          <button type="button" class="a-btn primary" id="a-copy">Copy Aether command</button>
         </div>
         <p class="hint" id="a-hint"></p>
       </div>
@@ -333,6 +331,7 @@ omarchy theme set synthwave-oled">Copy</button><span class="p">$ </span>git clon
       <div class="d-nav"><button id="d-prev">← Previous</button><button id="d-next">Next →</button></div>
     </div>
   </div>
+  <div class="toast" id="d-toast" role="status"></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -355,8 +354,9 @@ let variant = 'dark', current = -1, view = 'shot';
 try { const v = localStorage.getItem('variant'); if (VARIANTS.some(x => x.key === v)) variant = v; } catch {}
 
 function toast(msg, ms = 1200) {
-  const el = $('toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), ms);
+  // A modal dialog covers the rest of the page, so it has its own toast.
+  const el = $($('dlg').open ? 'd-toast' : 'toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el.t); el.t = setTimeout(() => el.classList.remove('show'), ms);
 }
 function copy(text, msg = 'Copied') {
   navigator.clipboard?.writeText(text).then(() => toast(msg), () => toast('Copy failed'));
@@ -436,25 +436,21 @@ function imageFor(t) {
   if (view === 'shot') return `assets/shots/${t.slug}/${dvariant}.webp`;
   return `assets/bg/${t.slug}/${dvariant}/${bgFile(t, view)}.webp`;
 }
-// aether:// links, built like the links on the omarchy-themes site. Aether
-// stops a download after 60 seconds, so the links use the 3840x2160 copies in
-// assets/aether. silent=true applies without the Aether window.
-function aetherUrl(t, extra = {}) {
+// The Aether command for the selected theme and background. Aether stops a
+// download after 60 seconds, so the command uses the 3840x2160 copies in
+// assets/aether.
+const quote = s => /^[\w./:-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
+function aetherCommand(t) {
   const bg = (view === 'wordmark' ? '0-omarchy-wordmark' : `1-${t.motif}`) + '.jpg';
-  const q = new URLSearchParams({ colors: `${SITE}/${t.slug}/${dvariant}/colors.toml`, wallpaper: `${SITE}/assets/aether/${t.slug}/${dvariant}/${bg}`, ...extra });
-  return `aether://apply?${q}`;
+  return `aether --import-colors-toml ${quote(`${SITE}/${t.slug}/${dvariant}/colors.toml`)} --wallpaper ${quote(`${SITE}/assets/aether/${t.slug}/${dvariant}/${bg}`)}`;
 }
-function updateAether(t) {
-  const v = t.variants[dvariant];
-  $('a-apply').href = aetherUrl(t, { silent: 'true' });
-  $('a-install').href = aetherUrl(t, { silent: 'true', as_omarchy_theme: v.install });
-  $('a-edit').href = aetherUrl(t, { edit: 'true' });
-  const bg = view === 'wordmark' ? 'the wordmark background' : 'the native background';
-  $('a-hint').innerHTML = `Uses ${bg}. Needs <a href="https://github.com/omacom/aether">Aether</a>. Apply and Install change your theme at once. Install stops if a theme named <code>${v.install}</code> exists. Open in editor changes nothing until you select Apply.`;
+function updateAether() {
+  const bg = view === 'wordmark' ? 'wordmark' : 'native';
+  $('a-hint').innerHTML = `Run the command in a terminal. It needs <a href="https://github.com/omacom/aether">Aether</a> and changes your theme at once, with the ${bg} background. To edit a theme that you installed with <code>install.sh</code>, open <b>Library</b> in Aether, then <b>System themes</b>, then select <b>Edit</b>.`;
 }
 function show(vw) {
   view = vw; const t = T[current], v = t.variants[dvariant];
-  updateAether(t);
+  updateAether();
   fallback($('d-img'), `assets/bg/${t.slug}/${dvariant}/1-${t.motif}.webp`);
   $('d-img').src = imageFor(t);
   $('d-img').alt = { shot: `${v.name} applied to workspace 7`, wordmark: `${v.name} background with the Omarchy wordmark`, native: `${v.name} ${MOTIFS[t.motif]} background` }[vw];
@@ -493,11 +489,7 @@ $('d-next').addEventListener('click', () => open(current + 1));
 $('d-vtabs').addEventListener('click', e => { const b = e.target.closest('.vtab'); if (b) open(current, b.dataset.variant); });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) show(b.dataset.view); });
 $('d-sw').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) copy(b.dataset.hex, `Copied ${b.dataset.hex}`); });
-// The browser cannot tell if Aether accepted the link, so confirm the click only.
-document.querySelector('.aether').addEventListener('click', e => {
-  const a = e.target.closest('.a-btn'); if (!a) return;
-  toast(a.id === 'a-edit' ? 'Opening Aether' : 'Sent to Aether. The download takes a few seconds.', 3000);
-});
+$('a-copy').addEventListener('click', () => copy(aetherCommand(T[current]), 'Copied the Aether command'));
 document.addEventListener('click', e => { const b = e.target.closest('.copy'); if (b) copy(b.dataset.copy); });
 document.addEventListener('keydown', e => {
   if (!$('dlg').open) return;

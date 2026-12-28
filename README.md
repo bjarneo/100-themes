@@ -68,23 +68,18 @@ The variant names are `dark`, `day`, `high-contrast`, `day-high-contrast` and `o
 
 ### Apply with Aether
 
-[Aether](https://github.com/omacom/aether) can apply a theme straight from the [gallery](https://bjarneo.github.io/100-themes). Open a theme, pick a variant, and select 1 of these buttons:
+[Aether](https://github.com/omacom/aether) can apply a theme from its web address. On the [gallery](https://bjarneo.github.io/100-themes), open a theme, pick a variant, then select **Copy Aether command**. Run the command in a terminal:
 
-| Button | Result |
-| --- | --- |
-| Apply with Aether | Aether loads the palette and the background, then applies them at once through its own theme. This works again and again. |
-| Install as Omarchy theme | Aether adds the variant to `~/.config/omarchy/themes` and activates it at once. This stops if a theme with the same name exists, for example after `install.sh`. |
-| Open in editor | Aether opens the palette in its editor. Nothing changes until you select Apply. |
-
-Apply and Install use `silent=true`, like the links on the omarchy-themes site. They run at once, without the Aether window.
-
-Aether stops a download after 60 seconds. On a slow connection, a 6K background can take longer, so the links download a 3840×2160 copy from `assets/aether/`. GitHub does not render `aether://` links, so use the gallery or build a link yourself:
-
-```text
-aether://apply?colors=https://bjarneo.github.io/100-themes/synthwave/oled/colors.toml&wallpaper=https://bjarneo.github.io/100-themes/assets/aether/synthwave/oled/1-sunset-grid.jpg&silent=true
+```bash
+aether --import-colors-toml https://bjarneo.github.io/100-themes/synthwave/oled/colors.toml \
+    --wallpaper https://bjarneo.github.io/100-themes/assets/aether/synthwave/oled/1-sunset-grid.jpg
 ```
 
-Add `&as_omarchy_theme=synthwave-oled` to install the variant. Use `&edit=true` instead of `&silent=true` to open the editor.
+The command changes your theme at once, through the theme of Aether. The command uses the background that you select in the gallery. The native background is the default. A `day` or `day-high-contrast` variant has `mode = "light"` in `colors.toml`, so Aether switches to light mode.
+
+Aether stops a download after 60 seconds. On a slow connection, a 6K background can take longer, so the command downloads a 3840×2160 copy from `assets/aether/`.
+
+To edit a theme that you installed with `install.sh`, open **Library** in Aether, then **System themes**, then select **Edit**.
 
 ### Name conflicts
 
